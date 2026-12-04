@@ -101,6 +101,14 @@ textarea:focus,input:focus{outline:none;border-color:var(--btn)}
 .bytes{text-align:right;font-size:12px;color:var(--hint);margin-top:4px}
 .bytes.over{color:#dc2626;font-weight:800}
 input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-radius:12px;padding:11px 12px;font-size:15px;background:transparent;color:var(--text);font-family:inherit}
+.tg-row{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid rgba(127,127,127,.12);font-weight:700;font-size:14.5px}
+.tg-row:last-child{border-bottom:0}
+.switch{position:relative;width:50px;height:30px;flex:0 0 50px}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:rgba(127,127,127,.35);border-radius:999px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+span{background:#16a34a}
+.switch input:checked+span:before{transform:translateX(20px)}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;padding:10px 16px;border-radius:12px;
   font-size:13.5px;z-index:30;max-width:90%;text-align:center}
@@ -261,6 +269,13 @@ input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-ra
     </div>
 
     <div class="sec">
+      <h3>🔌 Tariflarni yoqish / o‘chirish</h3>
+      <div id="tariffToggles"></div>
+      <div class="hint">O‘chirilgan tarif foydalanuvchilarga ko‘rinmaydi va sotib olinmaydi. Sotib olinganlari amal qilishda davom etadi.</div>
+      <button class="sbtn" onclick="admTariffs()">💾 Saqlash</button>
+    </div>
+
+    <div class="sec">
       <h3>🏷 Narxlar</h3>
       <div class="prices" id="priceInputs"></div>
       <button class="sbtn" onclick="admPrices()">💾 Saqlash</button>
@@ -305,6 +320,7 @@ const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const ST = {
   free: num("free"), cr: num("cr"), unl: Q.get("unl") || "", vip: Q.get("vip") || "", yc: num("yc"), vd: num("vd") || 365,
   prov: (Q.get("prov") || "").split(",").filter(Boolean),
+  off: (Q.get("off") || "").split(",").filter(Boolean),
   bot: Q.get("bot") || "",
   subjects: (Q.get("subj") || "Matematika|Algebra|Geometriya|Fizika|Kimyo|Biologiya|Ingliz tili|Ona tili|Rus tili|Tarix|Geografiya|Informatika").split("|"),
   prices: {single:[num("ps")||5000, num("xs")||30], pack30:[num("pp")||35000, num("xp")||200], monthly:[num("pm")||49000, num("xm")||280],
@@ -446,7 +462,9 @@ function renderPlans(){
     {id:"monthly", nm:"Oylik cheksiz", ds:"30 kun davomida cheksiz yaratish"},
   ];
   const box=document.getElementById("planList"); box.innerHTML="";
-  plans.forEach(p=>{
+  const visible = plans.filter(p=>!ST.off.includes(p.id));
+  if (!visible.length) box.innerHTML='<div class="info"><b>Hozircha tariflar yo‘q</b><span>Tez orada qo‘shiladi.</span></div>';
+  visible.forEach(p=>{
     const [uzs, xtr] = ST.prices[p.id];
     const d=document.createElement("div"); d.className="plan"+(p.best?" best":"")+(p.vip?" vip":"");
     d.innerHTML = (p.best?'<span class="badge">TEJAMKOR</span>':'') + (p.vip?'<span class="badge" style="background:#f59e0b;color:#111">ENG FOYDALI</span>':'') +
@@ -482,6 +500,7 @@ function renderYearlyCost(){
   const el=document.getElementById("yCost"); let t, warn=false;
   if (ST.vip) t="👑 VIP — yillik paketlar bepul.";
   else if (ST.yc) t="🎟 Sizda "+ST.yc+" ta yillik paket bor.";
+  else if (ST.off.includes("yearly")) { t="🎁 Sotib olishdan oldin 1 ta bepul demo ko‘rgazma olishingiz mumkin."; }
   else { t="💳 1 sinf paketi — "+fmt(ST.prices.yearly[0])+" so‘m. Sotib olishdan oldin 1 ta bepul demo ko‘rgazma olishingiz mumkin."; }
   el.textContent=t; el.classList.toggle("warn",warn);
 }
@@ -530,12 +549,27 @@ function renderAdmin(){
   set("r0",fmt(num("r0"))); set("r7",fmt(num("r7"))); set("r30",fmt(num("r30"))); set("ra",fmt(num("ra")));
   set("rx", "⭐ Stars jami: "+fmt(num("rx"))+" · 📅 Yillik paketlar: "+num("sy")+" · Bloklaganlar: "+num("sb"));
   const cq=num("cq"); if (cq){ const a=document.getElementById("aCardQ"); a.classList.remove("hidden"); a.textContent="🧾 Tasdiq kutayotgan karta to‘lovlari: "+cq+" ta — cheklar bot chatida (✅/❌)."; }
+  renderTariffToggles();
   const box=document.getElementById("priceInputs"); box.innerHTML="";
   PRICE_FIELDS.forEach(([key,label,p])=>{
     const w=document.createElement("div"); w.innerHTML='<div class="lbl">'+label+'</div>';
     const i=document.createElement("input"); i.type="number"; i.min="0"; i.dataset.key=key; i.value=Q.get(p)||""; w.appendChild(i); box.appendChild(w);
   });
   const c=Q.get("card")||""; document.getElementById("cNum").value=c.replace(/(\d{4})(?=\d)/g,"$1 "); document.getElementById("cHolder").value=Q.get("ch")||"";
+}
+const TARIFFS=[["vip","👑 VIP"],["yearly","📅 Yillik ko‘rgazma (1 sinf)"],["single","1 ta ish"],["pack30","30 talik paket"],["monthly","Oylik cheksiz"]];
+function renderTariffToggles(){
+  const box=document.getElementById("tariffToggles"); box.innerHTML="";
+  TARIFFS.forEach(([code,name])=>{
+    const r=document.createElement("label"); r.className="tg-row";
+    r.innerHTML='<span>'+name+'</span><span class="switch"><input type="checkbox" data-code="'+code+'"'+(ST.off.includes(code)?'':' checked')+'><span></span></span>';
+    box.appendChild(r);
+  });
+}
+function admTariffs(){
+  const values={}; document.querySelectorAll("#tariffToggles input").forEach(i=>values[i.dataset.code]=i.checked);
+  const offN=Object.values(values).filter(v=>!v).length;
+  confirmThen("Saqlansinmi? O‘chiriladigan tariflar: "+offN+" ta", ()=>adm({op:"tariffs", values}));
 }
 function admPrices(){
   const values={}; document.querySelectorAll("#priceInputs input").forEach(i=>{ if(i.value!=="") values[i.dataset.key]=i.value; });
