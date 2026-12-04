@@ -87,6 +87,21 @@ textarea:focus,input:focus{outline:none;border-color:var(--btn)}
 .nav button.on{color:var(--link)}
 .foot{text-align:center;color:var(--hint);font-size:12px;margin-top:6px}
 .hidden{display:none!important}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.lbl{font-size:12.5px;color:var(--hint);margin:8px 0 4px;font-weight:700}
+.sbtn{border:0;border-radius:12px;padding:12px;font-size:14.5px;font-weight:800;background:var(--btn);color:var(--btn-text);cursor:pointer;width:100%;margin-top:10px}
+.sbtn.alt{background:rgba(127,127,127,.15);color:var(--text)}
+.sbtn.red{background:#dc2626;color:#fff}
+.seg{display:flex;background:rgba(127,127,127,.12);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;color:var(--text);cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kpi .stat .v{font-size:19px}
+.alert{background:rgba(220,38,38,.1);color:#b91c1c;border-radius:12px;padding:11px 13px;font-weight:700;font-size:13.5px;margin-bottom:12px}
+.bytes{text-align:right;font-size:12px;color:var(--hint);margin-top:4px}
+.bytes.over{color:#dc2626;font-weight:800}
+input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-radius:12px;padding:11px 12px;font-size:15px;background:transparent;color:var(--text);font-family:inherit}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;padding:10px 16px;border-radius:12px;
   font-size:13.5px;z-index:30;max-width:90%;text-align:center}
 </style>
@@ -113,7 +128,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--btn)}
       <span>Fan, sinf va mavzuni tanlang — A4 formatdagi chop etishga tayyor PDF va PNG fayl 20–60 soniyada chatga keladi.</span>
     </div>
 
-    <button class="tile g6" onclick="send({action:'yearly'})"><div class="ic">📅</div>
+    <button class="tile g6" onclick="go('yearly')"><div class="ic">📅</div>
       <div><div class="tt">Yillik ish reja → ko‘rgazmalar<span class="new">YANGI</span></div><div class="st">Rejangizni yuboring — har bir mavzuga A4 ko‘rgazma + bonus: viktorina, krossvord, domino</div></div></button>
     <button class="tile g1" onclick="openForm('poster')"><div class="ic">🎨</div>
       <div><div class="tt">Ko‘rgazma yaratish</div><div class="st">Chizma, formulalar, qoidalar, misollar · 8–10 blokli A4 plakat</div></div></button>
@@ -179,12 +194,105 @@ textarea:focus,input:focus{outline:none;border-color:var(--btn)}
     <div id="planList"></div>
     <div class="info"><b>ℹ️ Qanday ishlaydi?</b><span>To‘lov usulini bossangiz, chatga hisob-faktura keladi. To‘lovdan so‘ng balans darhol to‘ldiriladi. Pullik ishlar suv belgisiz bo‘ladi.</span></div>
   </section>
+
+  <!-- ============ YILLIK REJA ============ -->
+  <section id="yearly" class="hidden">
+    <div class="topbar">
+      <button class="back" onclick="go('home')">‹ Orqaga</button>
+      <button class="pill" onclick="go('plans')">💳 <span class="pillTxt2"></span></button>
+    </div>
+    <div class="tile g6" style="cursor:default"><div class="ic">📅</div>
+      <div><div class="tt">Yillik ish reja → ko‘rgazmalar</div><div class="st">Har bir sinf — alohida paket: har bir mavzuga A4 ko‘rgazma + bonus o‘yinlar</div></div></div>
+    <div class="cost" id="yCost"></div>
+    <div class="sec">
+      <h3>1-usul: mavzular ro‘yxatini qo‘ying</h3>
+      <textarea id="yText" style="min-height:190px" placeholder="Masalan:&#10;7-sinf Fizika&#10;1. Fizika — tabiat haqidagi fan&#10;2. Fizik kattaliklar&#10;3. Mexanik harakat&#10;...&#10;&#10;8-sinf Fizika&#10;1. Issiqlik harakati&#10;..."></textarea>
+      <div class="bytes" id="yBytes"></div>
+      <div class="hint">Ish rejadan mavzular ustunini nusxalab qo‘ying (sinf va fan nomi bilan). Bir nechta sinf bo‘lsa — har biri alohida paket.</div>
+      <button class="sbtn" onclick="sendYearlyText()">✨ Rejani tahlil qilish</button>
+    </div>
+    <div class="sec">
+      <h3>2-usul: fayl yuborish (.docx, .xlsx, .pdf)</h3>
+      <div class="hint" style="margin-top:0">Telegram ilovadan fayl yuborishga ruxsat bermaydi — tugmani bosing, ilova yopiladi va faylni chatga tashlaysiz.</div>
+      <button class="sbtn alt" onclick="send({action:'yearly_file'})">📎 Faylni chatga yuborish</button>
+    </div>
+    <div class="info"><b>📦 Paket tarkibi</b><span>• Har bir mavzu uchun A4 ko‘rgazma — muqova va mundarija bilan bitta PDF<br>• Barcha ko‘rgazmalar PNG (ZIP)<br>• 🎁 Bonus: viktorina, krossvord, domino<br>Natija bot chatiga keladi.</span></div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="admin" class="hidden">
+    <div class="topbar">
+      <h1>🛠 Admin panel</h1>
+      <button class="pill" onclick="adm({op:'refresh'})">🔄</button>
+    </div>
+    <div class="alert hidden" id="aCardQ"></div>
+    <div class="kpi">
+      <div class="stat"><div class="v" id="aU">0</div><div class="l">Foydalanuvchilar</div></div>
+      <div class="stat"><div class="v" id="aN">0</div><div class="l">Bugun yangi / 7 kun</div></div>
+      <div class="stat"><div class="v" id="aA">0</div><div class="l">7 kunda faol</div></div>
+      <div class="stat"><div class="v" id="aV">0</div><div class="l">👑 VIP a’zolar</div></div>
+      <div class="stat"><div class="v" id="aP">0</div><div class="l">To‘lov qilganlar</div></div>
+      <div class="stat"><div class="v" id="aW">0</div><div class="l">Ishlar (bugun)</div></div>
+    </div>
+    <div class="sec">
+      <h3>💰 Tushumlar</h3>
+      <div class="kpi" style="margin:0">
+        <div class="stat"><div class="v" id="r0">0</div><div class="l">Bugun, so‘m</div></div>
+        <div class="stat"><div class="v" id="r7">0</div><div class="l">7 kun, so‘m</div></div>
+        <div class="stat"><div class="v" id="r30">0</div><div class="l">30 kun, so‘m</div></div>
+        <div class="stat"><div class="v" id="ra">0</div><div class="l">Jami, so‘m</div></div>
+      </div>
+      <div class="hint" id="rx"></div>
+    </div>
+
+    <div class="sec">
+      <h3>👑 VIP berish</h3>
+      <div class="row2"><input type="number" id="vUid" placeholder="Foydalanuvchi ID"><input type="number" id="vDays" placeholder="Kun"></div>
+      <div class="row2"><button class="sbtn" onclick="admVip(false)">👑 VIP berish</button><button class="sbtn red" onclick="admVip(true)">Olib tashlash</button></div>
+    </div>
+
+    <div class="sec">
+      <h3>➕ Balans qo‘shish</h3>
+      <div class="seg" id="gKind">
+        <button class="on" data-k="credit">🎟 Kredit</button><button data-k="yearly">📅 Yillik paket</button><button data-k="days">♾ Cheksiz kun</button>
+      </div>
+      <div class="row2" style="margin-top:8px"><input type="number" id="gUid" placeholder="Foydalanuvchi ID"><input type="number" id="gN" placeholder="Miqdor"></div>
+      <button class="sbtn" onclick="admGrant()">Qo‘shish</button>
+    </div>
+
+    <div class="sec">
+      <h3>🏷 Narxlar</h3>
+      <div class="prices" id="priceInputs"></div>
+      <button class="sbtn" onclick="admPrices()">💾 Saqlash</button>
+    </div>
+
+    <div class="sec">
+      <h3>💳 To‘lov uchun karta</h3>
+      <input type="text" id="cNum" placeholder="8600 1234 5678 9012" inputmode="numeric">
+      <input type="text" id="cHolder" placeholder="Karta egasi: Aliyev Vali" style="margin-top:8px">
+      <div class="row2"><button class="sbtn" onclick="admCard(false)">💾 Saqlash</button><button class="sbtn red" onclick="admCard(true)">O‘chirish</button></div>
+    </div>
+
+    <div class="sec">
+      <h3>📢 Rassilka</h3>
+      <textarea id="bText" placeholder="Barcha a’zolarga yuboriladigan xabar…"></textarea>
+      <div class="bytes" id="bBytes"></div>
+      <button class="sbtn" onclick="admBroadcast()">Oldindan ko‘rish va yuborish</button>
+    </div>
+
+    <div class="sec">
+      <h3>🔎 Foydalanuvchini topish</h3>
+      <div class="row2"><input type="number" id="fUid" placeholder="Foydalanuvchi ID"><button class="sbtn" style="margin-top:0" onclick="admFind()">Topish</button></div>
+    </div>
+    <div class="foot">Natijalar bot chatiga keladi. Har bir buyruq bot tomonida admin ID bo‘yicha tekshiriladi.</div>
+  </section>
 </div>
 
 <nav class="nav">
   <button id="nHome" class="on" onclick="go('home')"><span class="i">🏠</span>Bosh sahifa</button>
   <button onclick="send({action:'works'})"><span class="i">📚</span>Ishlarim</button>
   <button id="nPlans" onclick="go('plans')"><span class="i">💳</span>Tariflar</button>
+  <button id="nAdmin" class="hidden" onclick="go('admin')"><span class="i">🛠</span>Admin</button>
 </nav>
 
 <script>
@@ -251,9 +359,11 @@ function renderHeader(){
 }
 
 function go(screen){
-  for (const id of ["home","form","plans"]) document.getElementById(id).classList.toggle("hidden", id!==screen);
-  document.getElementById("nHome").classList.toggle("on", screen!=="plans");
+  for (const id of ["home","form","plans","yearly","admin"]) document.getElementById(id).classList.toggle("hidden", id!==screen);
+  document.getElementById("nHome").classList.toggle("on", !["plans","admin"].includes(screen));
   document.getElementById("nPlans").classList.toggle("on", screen==="plans");
+  document.getElementById("nAdmin").classList.toggle("on", screen==="admin");
+  if (screen==="yearly") renderYearlyCost();
   if (tg && tg.BackButton){ screen==="home" ? tg.BackButton.hide() : tg.BackButton.show(); }
   window.scrollTo(0,0);
 }
@@ -365,6 +475,85 @@ if (tg && tg.MainButton){
 }
 
 renderHeader(); renderPlans();
+// ================= Yillik reja
+const MAX_BYTES = 3900;   // Telegram sendData chegarasi 4096 bayt (JSON bilan birga)
+const bytesOf = t => new TextEncoder().encode(t).length;
+function renderYearlyCost(){
+  const el=document.getElementById("yCost"); let t, warn=false;
+  if (ST.vip) t="👑 VIP — yillik paketlar bepul.";
+  else if (ST.yc) t="🎟 Sizda "+ST.yc+" ta yillik paket bor.";
+  else { t="💳 1 sinf paketi — "+fmt(ST.prices.yearly[0])+" so‘m. Sotib olishdan oldin 1 ta bepul demo ko‘rgazma olishingiz mumkin."; }
+  el.textContent=t; el.classList.toggle("warn",warn);
+}
+function bytesCounter(taId, outId){
+  const ta=document.getElementById(taId), out=document.getElementById(outId);
+  const upd=()=>{ const b=bytesOf(ta.value); out.textContent=b+" / "+MAX_BYTES+" bayt"; out.classList.toggle("over", b>MAX_BYTES); };
+  ta.addEventListener("input",upd); upd();
+}
+bytesCounter("yText","yBytes"); bytesCounter("bText","bBytes");
+function sendYearlyText(){
+  const t=document.getElementById("yText").value.trim();
+  if (t.length<80){ toast("Mavzular ro‘yxati juda qisqa"); return; }
+  if (bytesOf(t)>MAX_BYTES){ toast("Matn juda uzun — faylni chatga yuboring (2-usul)"); return; }
+  haptic("medium"); send({action:"yearly_text", text:t});
+}
+
+// ================= Admin
+const IS_ADMIN = Q.get("adm")==="1";
+function adm(obj){ obj.action="admin"; send(obj); }
+function confirmThen(text, fn){ if (tg && tg.showConfirm) tg.showConfirm(text, ok=>{ if(ok) fn(); }); else if (confirm(text)) fn(); }
+function val(id){ return document.getElementById(id).value.trim(); }
+let gKind="credit";
+document.querySelectorAll("#gKind button").forEach(b=>b.onclick=()=>{ gKind=b.dataset.k; document.querySelectorAll("#gKind button").forEach(x=>x.classList.toggle("on",x===b)); });
+function admVip(remove){
+  const uid=val("vUid"); if(!uid){ toast("ID kiriting"); return; }
+  const days = remove ? 0 : (val("vDays") ? parseInt(val("vDays"),10) : null);
+  confirmThen(remove ? uid+" dan VIP olib tashlansinmi?" : uid+" ga VIP berilsinmi ("+(days||ST.vd)+" kun)?", ()=>adm({op:"vip", uid, days}));
+}
+function admGrant(){
+  const uid=val("gUid"), n=val("gN"); if(!uid||!n){ toast("ID va miqdorni kiriting"); return; }
+  const names={credit:"kredit", yearly:"yillik paket", days:"kunlik cheksiz"};
+  confirmThen(uid+" ga "+n+" ta "+names[gKind]+" qo‘shilsinmi?", ()=>adm({op:"grant", uid, kind:gKind, n}));
+}
+const PRICE_FIELDS=[["price_single_uzs","1 ta ish, so‘m","ps"],["price_single_xtr","1 ta ish, ⭐","xs"],
+  ["price_pack30_uzs","30 talik, so‘m","pp"],["price_pack30_xtr","30 talik, ⭐","xp"],
+  ["price_monthly_uzs","Oylik cheksiz, so‘m","pm"],["price_monthly_xtr","Oylik, ⭐","xm"],
+  ["price_yearly_uzs","Yillik (1 sinf), so‘m","py"],["price_yearly_xtr","Yillik, ⭐","xy"],
+  ["price_vip_uzs","VIP, so‘m","pv"],["price_vip_xtr","VIP, ⭐","xv"],
+  ["vip_days","VIP muddati, kun","vd"],["free_limit","Bepul ishlar (yangi a’zo)","fl"]];
+function renderAdmin(){
+  if (!IS_ADMIN) return;
+  document.getElementById("nAdmin").classList.remove("hidden");
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set("aU",fmt(num("su"))); set("aN",num("sn")+" / "+num("s7")); set("aA",fmt(num("sa"))); set("aV",num("sv"));
+  set("aP",num("sp")); set("aW",fmt(num("sw"))+" ("+num("swt")+")");
+  set("r0",fmt(num("r0"))); set("r7",fmt(num("r7"))); set("r30",fmt(num("r30"))); set("ra",fmt(num("ra")));
+  set("rx", "⭐ Stars jami: "+fmt(num("rx"))+" · 📅 Yillik paketlar: "+num("sy")+" · Bloklaganlar: "+num("sb"));
+  const cq=num("cq"); if (cq){ const a=document.getElementById("aCardQ"); a.classList.remove("hidden"); a.textContent="🧾 Tasdiq kutayotgan karta to‘lovlari: "+cq+" ta — cheklar bot chatida (✅/❌)."; }
+  const box=document.getElementById("priceInputs"); box.innerHTML="";
+  PRICE_FIELDS.forEach(([key,label,p])=>{
+    const w=document.createElement("div"); w.innerHTML='<div class="lbl">'+label+'</div>';
+    const i=document.createElement("input"); i.type="number"; i.min="0"; i.dataset.key=key; i.value=Q.get(p)||""; w.appendChild(i); box.appendChild(w);
+  });
+  const c=Q.get("card")||""; document.getElementById("cNum").value=c.replace(/(\d{4})(?=\d)/g,"$1 "); document.getElementById("cHolder").value=Q.get("ch")||"";
+}
+function admPrices(){
+  const values={}; document.querySelectorAll("#priceInputs input").forEach(i=>{ if(i.value!=="") values[i.dataset.key]=i.value; });
+  confirmThen("Narxlar saqlansinmi?", ()=>adm({op:"prices", values}));
+}
+function admCard(clear){
+  if (clear){ confirmThen("Karta orqali to‘lov o‘chirilsinmi?", ()=>adm({op:"card", number:"", holder:""})); return; }
+  const n=val("cNum").replace(/\D/g,""); if(n.length!==16){ toast("Karta raqami 16 ta raqam bo‘lishi kerak"); return; }
+  adm({op:"card", number:n, holder:val("cHolder")});
+}
+function admBroadcast(){
+  const t=val("bText"); if(!t){ toast("Xabar matnini yozing"); return; }
+  if (bytesOf(t)>MAX_BYTES){ toast("Xabar juda uzun"); return; }
+  adm({op:"broadcast", text:t});
+}
+function admFind(){ const uid=val("fUid"); if(!uid){ toast("ID kiriting"); return; } adm({op:"find", uid}); }
+renderAdmin();
+
 </script>
 </body>
 </html>
