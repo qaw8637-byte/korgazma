@@ -45,6 +45,10 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
 .g4{background:linear-gradient(135deg,#b45309,#f59e0b)}
 .g5{background:linear-gradient(135deg,#be123c,#f43f5e)}
 .g6{background:linear-gradient(135deg,#0e7490,#22d3ee)}
+.g8{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.g9{background:linear-gradient(135deg,#9a3412,#f97316)}
+.g10{background:linear-gradient(135deg,#86198f,#d946ef)}
+.grp{font-size:13px;font-weight:800;color:var(--hint);text-transform:uppercase;letter-spacing:.6px;margin:18px 4px 10px}
 .g7{background:linear-gradient(135deg,#0f172a,#334155)}
 .vipbar{display:flex;align-items:center;gap:10px;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:#3b2500;font-weight:800;
   background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 3px 10px rgba(245,158,11,.3)}
@@ -136,6 +140,15 @@ input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-ra
       <span>Fan, sinf va mavzuni tanlang — A4 formatdagi chop etishga tayyor PDF va PNG fayl 20–60 soniyada chatga keladi.</span>
     </div>
 
+    <div class="grp">🎓 Talabalar uchun</div>
+    <button class="tile g8" onclick="openDoc('mustaqil')"><div class="ic">📝</div>
+      <div><div class="tt">Mustaqil ish</div><div class="st">Titul, reja, kirish, bo‘limlar, xulosa, adabiyotlar · Word</div></div></button>
+    <button class="tile g9" onclick="openDoc('referat')"><div class="ic">📄</div>
+      <div><div class="tt">Referat</div><div class="st">10–25 bet, Times New Roman 14, 1,5 interval · Word</div></div></button>
+    <button class="tile g10" onclick="openDoc('taqdimot')"><div class="ic">📊</div>
+      <div><div class="tt">Taqdimot</div><div class="st">10–20 slayd, zamonaviy dizayn · PowerPoint</div></div></button>
+
+    <div class="grp">👩‍🏫 O‘qituvchilar uchun</div>
     <button class="tile g6" onclick="go('yearly')"><div class="ic">📅</div>
       <div><div class="tt">Yillik ish reja → ko‘rgazmalar<span class="new">YANGI</span></div><div class="st">Rejangizni yuboring — har bir mavzuga A4 ko‘rgazma + bonus: viktorina, krossvord, domino</div></div></button>
     <button class="tile g1" onclick="openForm('poster')"><div class="ic">🎨</div>
@@ -203,6 +216,40 @@ input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-ra
     <div class="info"><b>ℹ️ Qanday ishlaydi?</b><span>To‘lov usulini bossangiz, chatga hisob-faktura keladi. To‘lovdan so‘ng balans darhol to‘ldiriladi. Pullik ishlar suv belgisiz bo‘ladi.</span></div>
   </section>
 
+  <!-- ============ HUJJAT (mustaqil ish / referat / taqdimot) ============ -->
+  <section id="doc" class="hidden">
+    <div class="topbar">
+      <button class="back" onclick="go('home')">‹ Orqaga</button>
+      <button class="pill" onclick="go('plans')">💳 <span id="docPill"></span></button>
+    </div>
+    <div class="tile g8" id="docHead" style="cursor:default"><div class="ic" id="dIc">📝</div>
+      <div><div class="tt" id="dTitle"></div><div class="st" id="dSub"></div></div></div>
+    <div class="seg" id="dKind" style="margin-bottom:12px">
+      <button data-k="mustaqil">📝 Mustaqil ish</button><button data-k="referat">📄 Referat</button><button data-k="taqdimot">📊 Taqdimot</button>
+    </div>
+    <div class="sec">
+      <h3>1. Mavzu</h3>
+      <input type="text" id="dSubject" placeholder="Fan nomi (masalan: Iqtisodiyot nazariyasi)" maxlength="80">
+      <textarea id="dTopic" style="margin-top:8px;min-height:70px" maxlength="250" placeholder="Mavzu (masalan: Inflyatsiya va uning iqtisodiyotga ta’siri)"></textarea>
+    </div>
+    <div class="sec">
+      <h3>2. Til va hajm</h3>
+      <div class="seg" id="dLang"><button data-v="uz" class="on">🇺🇿 O‘zbekcha</button><button data-v="ru">🇷🇺 Русский</button><button data-v="en">🇬🇧 English</button></div>
+      <div class="lbl" id="dSizeLbl">Hajmi</div>
+      <div class="chips" id="dSizes"></div>
+    </div>
+    <div class="sec">
+      <h3>3. Titul varag‘i <span style="text-transform:none;font-weight:600">(ixtiyoriy)</span></h3>
+      <input type="text" id="tInst" placeholder="OTM / texnikum / maktab nomi" maxlength="150">
+      <input type="text" id="tKaf" placeholder="Kafedra (ixtiyoriy)" maxlength="100" style="margin-top:8px">
+      <div class="row2" style="margin-top:8px"><input type="text" id="tStudent" placeholder="Talaba F.I.Sh" maxlength="80"><input type="text" id="tGroup" placeholder="Guruh" maxlength="30"></div>
+      <div class="row2" style="margin-top:8px"><input type="text" id="tTeacher" placeholder="O‘qituvchi F.I.Sh" maxlength="80"><input type="text" id="tCity" placeholder="Shahar" maxlength="40"></div>
+      <div class="hint">Titul ma’lumotlari keyingi safar uchun saqlab qolinadi.</div>
+    </div>
+    <div class="cost" id="dCost"></div>
+    <button class="mainbtn" id="dGo" onclick="submitDoc()">✨ Tayyorlash</button>
+  </section>
+
   <!-- ============ YILLIK REJA ============ -->
   <section id="yearly" class="hidden">
     <div class="topbar">
@@ -262,7 +309,7 @@ input[type=number]{width:100%;border:1.5px solid rgba(127,127,127,.25);border-ra
     <div class="sec">
       <h3>➕ Balans qo‘shish</h3>
       <div class="seg" id="gKind">
-        <button class="on" data-k="credit">🎟 Kredit</button><button data-k="yearly">📅 Yillik paket</button><button data-k="days">♾ Cheksiz kun</button>
+        <button class="on" data-k="credit">🎟 Kredit</button><button data-k="yearly">📅 Yillik paket</button><button data-k="days">♾ Kun</button><button data-k="doc">📝 Hujjat</button>
       </div>
       <div class="row2" style="margin-top:8px"><input type="number" id="gUid" placeholder="Foydalanuvchi ID"><input type="number" id="gN" placeholder="Miqdor"></div>
       <button class="sbtn" onclick="admGrant()">Qo‘shish</button>
@@ -318,13 +365,15 @@ const num = k => parseInt(Q.get(k) || "0", 10) || 0;
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 const ST = {
+  dc: num("dc"),
   free: num("free"), cr: num("cr"), unl: Q.get("unl") || "", vip: Q.get("vip") || "", yc: num("yc"), vd: num("vd") || 365,
   prov: (Q.get("prov") || "").split(",").filter(Boolean),
   off: (Q.get("off") || "").split(",").filter(Boolean),
   bot: Q.get("bot") || "",
   subjects: (Q.get("subj") || "Matematika|Algebra|Geometriya|Fizika|Kimyo|Biologiya|Ingliz tili|Ona tili|Rus tili|Tarix|Geografiya|Informatika").split("|"),
   prices: {single:[num("ps")||5000, num("xs")||30], pack30:[num("pp")||35000, num("xp")||200], monthly:[num("pm")||49000, num("xm")||280],
-           yearly:[num("py")||20000, num("xy")||120], vip:[num("pv")||99000, num("xv")||550]},
+           yearly:[num("py")||20000, num("xy")||120],
+           doc1:[num("pd1")||5000, num("xd1")||30], doc20:[num("pd20")||22000, num("xd20")||130], vip:[num("pv")||99000, num("xv")||550]},
 };
 
 const KINDS = {
@@ -375,7 +424,7 @@ function renderHeader(){
 }
 
 function go(screen){
-  for (const id of ["home","form","plans","yearly","admin"]) document.getElementById(id).classList.toggle("hidden", id!==screen);
+  for (const id of ["home","form","plans","yearly","admin","doc"]) document.getElementById(id).classList.toggle("hidden", id!==screen);
   document.getElementById("nHome").classList.toggle("on", !["plans","admin"].includes(screen));
   document.getElementById("nPlans").classList.toggle("on", screen==="plans");
   document.getElementById("nAdmin").classList.toggle("on", screen==="admin");
@@ -456,6 +505,8 @@ function renderPlans(){
   const vdTxt = ST.vd % 365 === 0 ? (ST.vd/365) + " yil" : ST.vd + " kun";
   const plans = [
     {id:"vip", nm:"👑 VIP — " + vdTxt, ds:"Hammasi cheksiz: yillik paketlar, ko‘rgazmalar, o‘yinlar", vip:true},
+    {id:"doc1", nm:"📝 1 ta hujjat", ds:"Mustaqil ish, referat yoki taqdimot"},
+    {id:"doc20", nm:"📝 20 ta hujjat", ds:"Mustaqil ish, referat yoki taqdimot · 1 tasi "+fmt(Math.round(ST.prices.doc20[0]/20))+" so‘m", best2:true},
     {id:"yearly", nm:"📅 Yillik ko‘rgazma (1 sinf)", ds:"Ish reja bo‘yicha barcha mavzular + 3 ta bonus o‘yin"},
     {id:"single", nm:"1 ta ish", ds:"Bitta ko‘rgazma yoki o‘yin to‘plami"},
     {id:"pack30", nm:"30 talik paket", ds:"30 ta ish, muddatsiz", best:true},
@@ -467,7 +518,7 @@ function renderPlans(){
   visible.forEach(p=>{
     const [uzs, xtr] = ST.prices[p.id];
     const d=document.createElement("div"); d.className="plan"+(p.best?" best":"")+(p.vip?" vip":"");
-    d.innerHTML = (p.best?'<span class="badge">TEJAMKOR</span>':'') + (p.vip?'<span class="badge" style="background:#f59e0b;color:#111">ENG FOYDALI</span>':'') +
+    d.innerHTML = (p.best?'<span class="badge">TEJAMKOR</span>':'') + (p.vip?'<span class="badge" style="background:#f59e0b;color:#111">ENG FOYDALI</span>':'') + (p.best2 && ST.prices.doc1[0]*20>ST.prices.doc20[0] ? '<span class="badge" style="background:#16a34a">'+Math.round(100-ST.prices.doc20[0]*5/ST.prices.doc1[0])+'% ARZON</span>':'') +
       `<div class="nm">${p.nm}</div><div class="ds">${p.ds}</div>` +
       `<div class="pr">${fmt(uzs)} so‘m <small>yoki ${xtr} ⭐</small></div><div class="pays"></div>`;
     const pays=d.querySelector(".pays");
@@ -531,13 +582,15 @@ function admVip(remove){
 }
 function admGrant(){
   const uid=val("gUid"), n=val("gN"); if(!uid||!n){ toast("ID va miqdorni kiriting"); return; }
-  const names={credit:"kredit", yearly:"yillik paket", days:"kunlik cheksiz"};
+  const names={credit:"kredit", yearly:"yillik paket", days:"kunlik cheksiz", doc:"hujjat"};
   confirmThen(uid+" ga "+n+" ta "+names[gKind]+" qo‘shilsinmi?", ()=>adm({op:"grant", uid, kind:gKind, n}));
 }
 const PRICE_FIELDS=[["price_single_uzs","1 ta ish, so‘m","ps"],["price_single_xtr","1 ta ish, ⭐","xs"],
   ["price_pack30_uzs","30 talik, so‘m","pp"],["price_pack30_xtr","30 talik, ⭐","xp"],
   ["price_monthly_uzs","Oylik cheksiz, so‘m","pm"],["price_monthly_xtr","Oylik, ⭐","xm"],
   ["price_yearly_uzs","Yillik (1 sinf), so‘m","py"],["price_yearly_xtr","Yillik, ⭐","xy"],
+  ["price_doc1_uzs","📝 1 ta hujjat, so‘m","pd1"],["price_doc1_xtr","1 ta hujjat, ⭐","xd1"],
+  ["price_doc20_uzs","📝 20 ta hujjat, so‘m","pd20"],["price_doc20_xtr","20 ta hujjat, ⭐","xd20"],
   ["price_vip_uzs","VIP, so‘m","pv"],["price_vip_xtr","VIP, ⭐","xv"],
   ["vip_days","VIP muddati, kun","vd"],["free_limit","Bepul ishlar (yangi a’zo)","fl"]];
 function renderAdmin(){
@@ -547,7 +600,7 @@ function renderAdmin(){
   set("aU",fmt(num("su"))); set("aN",num("sn")+" / "+num("s7")); set("aA",fmt(num("sa"))); set("aV",num("sv"));
   set("aP",num("sp")); set("aW",fmt(num("sw"))+" ("+num("swt")+")");
   set("r0",fmt(num("r0"))); set("r7",fmt(num("r7"))); set("r30",fmt(num("r30"))); set("ra",fmt(num("ra")));
-  set("rx", "⭐ Stars jami: "+fmt(num("rx"))+" · 📅 Yillik paketlar: "+num("sy")+" · Bloklaganlar: "+num("sb"));
+  set("rx", "⭐ Stars jami: "+fmt(num("rx"))+" · 📅 Yillik paketlar: "+num("sy")+" · 📝 Hujjatlar: "+num("sd")+" · Bloklaganlar: "+num("sb"));
   const cq=num("cq"); if (cq){ const a=document.getElementById("aCardQ"); a.classList.remove("hidden"); a.textContent="🧾 Tasdiq kutayotgan karta to‘lovlari: "+cq+" ta — cheklar bot chatida (✅/❌)."; }
   renderTariffToggles();
   const box=document.getElementById("priceInputs"); box.innerHTML="";
@@ -557,7 +610,7 @@ function renderAdmin(){
   });
   const c=Q.get("card")||""; document.getElementById("cNum").value=c.replace(/(\d{4})(?=\d)/g,"$1 "); document.getElementById("cHolder").value=Q.get("ch")||"";
 }
-const TARIFFS=[["vip","👑 VIP"],["yearly","📅 Yillik ko‘rgazma (1 sinf)"],["single","1 ta ish"],["pack30","30 talik paket"],["monthly","Oylik cheksiz"]];
+const TARIFFS=[["vip","👑 VIP"],["doc1","📝 1 ta hujjat"],["doc20","📝 20 ta hujjat"],["yearly","📅 Yillik ko‘rgazma (1 sinf)"],["single","1 ta ish"],["pack30","30 talik paket"],["monthly","Oylik cheksiz"]];
 function renderTariffToggles(){
   const box=document.getElementById("tariffToggles"); box.innerHTML="";
   TARIFFS.forEach(([code,name])=>{
@@ -587,6 +640,60 @@ function admBroadcast(){
 }
 function admFind(){ const uid=val("fUid"); if(!uid){ toast("ID kiriting"); return; } adm({op:"find", uid}); }
 renderAdmin();
+// ================= Mustaqil ish / Referat / Taqdimot
+const DOCK = {
+  mustaqil:{ic:"📝",t:"Mustaqil ish",s:"Word · titul, reja, kirish, bo‘limlar, xulosa, adabiyotlar",g:"g8"},
+  referat:{ic:"📄",t:"Referat",s:"Word · Times New Roman 14, 1,5 interval, sahifa raqamlari",g:"g9"},
+  taqdimot:{ic:"📊",t:"Taqdimot",s:"PowerPoint · zamonaviy dizayn, reja va xulosa slaydlari",g:"g10"},
+};
+let dCur={kind:"mustaqil", lang:"uz", size:15};
+const TFIELDS=[["tInst","inst"],["tKaf","kafedra"],["tStudent","student"],["tGroup","group"],["tTeacher","teacher"],["tCity","city"]];
+function storeGet(cb){
+  try{ if (tg && tg.CloudStorage){ tg.CloudStorage.getItem("titul",(e,v)=>{ cb(e?null:v); }); return; } }catch(e){}
+  try{ cb(localStorage.getItem("titul")); }catch(e){ cb(null); }
+}
+function storeSet(v){
+  try{ if (tg && tg.CloudStorage){ tg.CloudStorage.setItem("titul",v,()=>{}); return; } }catch(e){}
+  try{ localStorage.setItem("titul",v); }catch(e){}
+}
+storeGet(v=>{ if(!v) return; try{ const o=JSON.parse(v); TFIELDS.forEach(([id,k])=>{ if(o[k]) document.getElementById(id).value=o[k]; }); }catch(e){} });
+function docCostText(){
+  if (ST.vip) return ["👑 VIP — bepul.", false];
+  if (ST.dc) return ["📝 Hujjatlar balansidan 1 ta yechiladi (qoladi: "+(ST.dc-1)+").", false];
+  return ["💳 1 ta hujjat — "+fmt(ST.prices.doc1[0])+" so‘m · 20 tasi — "+fmt(ST.prices.doc20[0])+" so‘m. Tugmani bosing — tariflar ochiladi.", true];
+}
+function renderDoc(){
+  const K=DOCK[dCur.kind];
+  document.getElementById("docHead").className="tile "+K.g;
+  document.getElementById("dIc").textContent=K.ic; document.getElementById("dTitle").textContent=K.t; document.getElementById("dSub").textContent=K.s;
+  document.querySelectorAll("#dKind button").forEach(b=>b.classList.toggle("on", b.dataset.k===dCur.kind));
+  document.querySelectorAll("#dLang button").forEach(b=>b.classList.toggle("on", b.dataset.v===dCur.lang));
+  const sizes = dCur.kind==="taqdimot" ? [10,15,20] : [10,15,20,25];
+  if (!sizes.includes(dCur.size)) dCur.size = 15;
+  document.getElementById("dSizeLbl").textContent = dCur.kind==="taqdimot" ? "Slaydlar soni" : "Sahifalar soni";
+  const box=document.getElementById("dSizes"); box.innerHTML="";
+  sizes.forEach(n=>box.appendChild(chip(n+(dCur.kind==="taqdimot"?" slayd":" bet"), dCur.size===n, ()=>{ dCur.size=n; renderDoc(); haptic(); })));
+  const [t,warn]=docCostText(); const c=document.getElementById("dCost"); c.textContent=t; c.classList.toggle("warn",warn);
+  document.getElementById("docPill").textContent = ST.vip ? "👑 VIP" : ("📝 "+ST.dc+" ta");
+  document.getElementById("dGo").textContent = (ST.vip||ST.dc) ? "✨ Tayyorlash" : "💳 To‘lab tayyorlash";
+}
+function openDoc(kind){ haptic(); dCur.kind=kind; renderDoc(); go("doc"); }
+document.querySelectorAll("#dKind button").forEach(b=>b.onclick=()=>{ dCur.kind=b.dataset.k; renderDoc(); haptic(); });
+document.querySelectorAll("#dLang button").forEach(b=>b.onclick=()=>{ dCur.lang=b.dataset.v; renderDoc(); haptic(); });
+function submitDoc(){
+  const topic=val("dTopic");
+  if (topic.length<3){ toast("Mavzuni yozing"); return; }
+  const titul={}; TFIELDS.forEach(([id,k])=>titul[k]=val(id)); storeSet(JSON.stringify(titul));
+  const payload=Object.assign({action:"doc", kind:dCur.kind, lang:dCur.lang, size:dCur.size, subject:val("dSubject"), topic}, titul);
+  if (bytesOf(JSON.stringify(payload))>4000){ toast("Ma’lumotlar juda uzun — qisqartiring"); return; }
+  if (!ST.vip && !ST.dc){
+    // balans yo'q: avval to'lov (1 ta hujjat), keyin qayta yuborish
+    if (ST.off.includes("doc1") && ST.off.includes("doc20")){ toast("Hozircha sotuvda yo‘q"); return; }
+    go("plans"); toast("Avval tarifni tanlang — to‘lovdan so‘ng ilovani qayta oching"); return;
+  }
+  haptic("medium"); send(payload);
+}
+
 
 </script>
 </body>
